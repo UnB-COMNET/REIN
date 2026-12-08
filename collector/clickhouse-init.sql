@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS otel.otel_metrics_gauge
 ENGINE = MergeTree
 PARTITION BY toDate(TimeUnix)
 ORDER BY (ServiceName, MetricName, Attributes, TimeUnix)
-TTL TimeUnix + INTERVAL 7 DAY;
+TTL toDateTime(TimeUnix) + INTERVAL 7 DAY;
 
 CREATE TABLE IF NOT EXISTS otel.otel_metrics_sum
 (
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS otel.otel_metrics_sum
 ENGINE = MergeTree
 PARTITION BY toDate(TimeUnix)
 ORDER BY (ServiceName, MetricName, Attributes, TimeUnix)
-TTL TimeUnix + INTERVAL 7 DAY;
+TTL toDateTime(TimeUnix) + INTERVAL 7 DAY;
 
 CREATE TABLE IF NOT EXISTS otel.otel_logs
 (
@@ -64,8 +64,8 @@ CREATE TABLE IF NOT EXISTS otel.otel_logs
 )
 ENGINE = MergeTree
 PARTITION BY toDate(Timestamp)
-ORDER BY (toStartOf5min(Timestamp), ServiceName, Timestamp)
-TTL Timestamp + INTERVAL 7 DAY;
+ORDER BY (toStartOfFiveMinutes(Timestamp), ServiceName, Timestamp)
+TTL toDateTime(Timestamp) + INTERVAL 7 DAY;
 
 -- Kafka engine tables (consume JSONEachRow from Kafka topics)
 
